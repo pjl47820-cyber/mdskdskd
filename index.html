@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<meta name="theme-color" content="#c9a227">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MDK Barber | Barbearia Premium em Teresina</title>
+<meta name="description" content="Barbearia premium com agendamento online. Cortes executivos, barba desenhada e tratamentos capilares de alto padrão.">
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     FONTES E ÍCONES
+     ═══════════════════════════════════════════════════════════════════════
+     - Google Fonts: Playfair Display (títulos) e Montserrat (textos)
+     - Font Awesome 6.4.0: Todos os ícones do site
+     ═══════════════════════════════════════════════════════════════════════ -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     FIREBASE - BANCO DE DADOS EM TEMPO REAL
+     ═══════════════════════════════════════════════════════════════════════
+     Permite que alterações do admin sejam vistas por todos
+     ═══════════════════════════════════════════════════════════════════════ -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     HEADER - MENU DE NAVEGAÇÃO FIXO
+     ═══════════════════════════════════════════════════════════════════════
+     Componentes:
+     - Logo com imagem e texto
+     - Menu de navegação (desktop)
+     - Botão menu mobile (hambúrguer)
+     - Banner de promoção (aparece quando há promoção ativa)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<header id="header">
+    <div class="container-header">
+        <!-- Logo da Barbearia -->
+        <div class="logo">
+            <img src="imagen.jpeg" alt="MDK Barber Logo">
+            <div class="logo-text">
+                <span class="logo-title">MDK BARBER</span>
+                <span class="logo-subtitle">Premium Grooming</span>
+            </div>
+        </div>
+        
+        <!-- Menu de Navegação (Desktop) -->
+        <nav id="nav">
+            <a href="#sobre" class="nav-link"><i class="fas fa-info-circle"></i> Sobre</a>
+            <a href="#galeria" class="nav-link"><i class="fas fa-images"></i> Galeria</a>
+            <a href="#servicos" class="nav-link"><i class="fas fa-cut"></i> Serviços</a>
+            <a href="#localizacao" class="nav-link"><i class="fas fa-map-marker-alt"></i> Localização</a>
+            <a href="#agendamento" class="nav-link btn-agendar-nav"><i class="fas fa-calendar-check"></i> Agendar</a>
+        </nav>
+        
+        <!-- Botão Menu Mobile -->
+        <button class="mobile-menu" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <!-- Banner de Promoção (Controlado via JavaScript) -->
+        <div id="bannerPromocao" class="banner-promocao" style="display: none;">
+            <div class="container">
+                <div class="promocao-content">
+                    <i class="fas fa-fire"></i>
+                    <div class="promocao-text">
+                        <strong id="promocaoTitulo"></strong>
+                        <span id="promocaoDescricao"></span>
+                    </div>
+                    <span class="promocao-badge" id="promocaoBadge"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     HERO SECTION - SEÇÃO PRINCIPAL (PRIMEIRA TELA)
+     ═══════════════════════════════════════════════════════════════════════
+     Componentes:
+     - Background com imagem e overlay
+     - Badge "Desde 2018"
+     - Título principal com animação
+     - Subtítulo descritivo
+     - Botões de ação (Agendar e Ver Serviços)
+     - Estatísticas (Clientes, Avaliação, Anos)
+     - Indicador de scroll animado
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <!-- Badge Superior -->
+        <span class="hero-badge">Desde 2018</span>
+        
+        <!-- Título Principal -->
+        <h1 class="hero-title">Elegância é um Estilo de Vida</h1>
+        
+        <!-- Subtítulo -->
+        <p class="hero-subtitle">Cortes premium e experiência exclusiva para homens de presença</p>
+        
+        <!-- Botões de Ação -->
+        <div class="hero-buttons">
+            <a href="#agendamento" class="btn-primary">
+                <i class="fas fa-calendar-check"></i> Agendar Agora
+            </a>
+            <a href="#servicos" class="btn-secondary">
+                <i class="fas fa-cut"></i> Ver Serviços
+            </a>
+        </div>
+        
+        <!-- Estatísticas -->
+        <div class="hero-stats">
+            <div class="stat-item">
+                <i class="fas fa-users"></i>
+                <span class="stat-number">5000+</span>
+                <span class="stat-label">Clientes</span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-star"></i>
+                <span class="stat-number">4.9</span>
+                <span class="stat-label">Avaliação</span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-award"></i>
+                <span class="stat-number">8</span>
+                <span class="stat-label">Anos</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Indicador de Scroll (Seta Animada) -->
+    <div class="scroll-indicator">
+        <i class="fas fa-chevron-down"></i>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SOBRE SECTION - HISTÓRIA DA BARBEARIA
+     ═══════════════════════════════════════════════════════════════════════
+     Componentes:
+     - Texto sobre a história e missão
+     - Lista de features (4 itens com ícones)
+     - Imagem do interior da barbearia
+     - Badge flutuante "Melhor Barbearia 2024"
+     Layout: Grid de 2 colunas (texto | imagem)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section id="sobre" class="section sobre-section">
+    <div class="container">
+        <div class="sobre-content">
+            <!-- Coluna Esquerda: Texto -->
+            <div class="sobre-text">
+                <span class="section-badge">Nossa História</span>
+                <h2 class="section-title">Excelência em Cada Detalhe</h2>
+                <p class="sobre-description">
+                    Desde 2018, a MDK Barber se destaca como referência em barbearia premium. 
+                    Nossa missão é proporcionar não apenas um corte de cabelo, mas uma experiência 
+                    completa de cuidado e estilo masculino.
+                </p>
+                
+                <!-- Features com Ícones -->
+                <div class="sobre-features">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Profissionais Certificados</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Produtos Premium</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Ambiente Exclusivo</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Agendamento Online</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Coluna Direita: Imagem -->
+            <div class="sobre-image">
+                <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=600" alt="Interior da Barbearia">
+                <!-- Badge Flutuante -->
+                <div class="sobre-badge-float">
+                    <i class="fas fa-trophy"></i>
+                    <span>Melhor Barbearia 2024</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     GALERIA SECTION - FOTOS DOS CORTES E ESTILOS
+     ═══════════════════════════════════════════════════════════════════════
+     Componentes:
+     - Grid responsivo de fotos (3 colunas desktop, 1 mobile)
+     - Overlay com informações ao hover
+     - Tags de categoria (Popular, Premium, Executivo, etc)
+     
+     GERENCIÁVEL PELO ADMIN:
+     - Adicionar/remover fotos
+     - Editar título, descrição e tag
+     - Upload direto do celular
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section id="galeria" class="section galeria-section">
+    <div class="container">
+        <span class="section-badge">Portfólio</span>
+        <h2 class="section-title">Nossos Cortes e Estilos</h2>
+        <p class="section-subtitle">Trabalhos que refletem nossa paixão por excelência</p>
+        
+        <!-- Grid de Fotos (Preenchido Dinamicamente via JavaScript) -->
+        <div class="galeria-grid">
+            <div class="galeria-item" data-aos="fade-up">
+                <img src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=600" alt="Corte Degradê">
+                <div class="galeria-overlay">
+                    <div class="galeria-info">
+                        <h3>Degradê Clássico</h3>
+                        <p>Estilo moderno e versátil</p>
+                        <span class="galeria-tag">Popular</span>
+                    </div>
+                </div>
+            </div>
+            <div class="galeria-item" data-aos="fade-up" data-aos-delay="100">
+                <img src="https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=600" alt="Barba Desenhada">
+                <div class="galeria-overlay">
+                    <div class="galeria-info">
+                        <h3>Barba Desenhada</h3>
+                        <p>Precisão e elegância</p>
+                        <span class="galeria-tag">Premium</span>
+                    </div>
+                </div>
+            </div>
+            <div class="galeria-item" data-aos="fade-up" data-aos-delay="200">
+                <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=600" alt="Corte Social">
+                <div class="galeria-overlay">
+                    <div class="galeria-info">
+                        <h3>Corte Social</h3>
+                        <p>Para o homem executivo</p>
+                        <span class="galeria-tag">Executivo</span>
+                    </div>
+                </div>
+            </div>
+            <div class="galeria-item" data-aos="fade-up">
+                <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=600" alt="Platinado">
+                <div class="galeria-overlay">
+                    <div class="galeria-info">
+                        <h3>Platinado</h3>
+                        <p>Ousadia e estilo</p>
+                        <span class="galeria-tag">Ousado</span>
+                    </div>
+                </div>
+            </div>
+            <div class="galeria-item" data-aos="fade-up" data-aos-delay="100">
+                <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600" alt="Undercut">
+                <div class="galeria-overlay">
+                    <div class="galeria-info">
+                        <h3>Undercut</h3>
+                        <p>Moderno e marcante</p>
+                        <span class="galeria-tag">Moderno</span>
+                    </div>
+                </div>
+            </div>
+            <div class="galeria-item" data-aos="fade-up" data-aos-delay="200">
+                <img src="https://images.unsplash.com/photo-1621607512214-68297480165e?w=600" alt="Combo Premium">
+                <div class="galeria-overlay">
+                    <div class="galeria-info">
+                        <h3>Combo Premium</h3>
+                        <p>Corte + Barba completo</p>
+                        <span class="galeria-tag">Combo</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SERVIÇOS SECTION - CARDS DE SERVIÇOS E PREÇOS
+     ═══════════════════════════════════════════════════════════════════════
+     Componentes:
+     - Cards de serviços com ícones personalizados
+     - Preços e duração
+     - Lista de itens inclusos
+     - Badge "Mais Popular" no serviço destacado
+     - Botão "Selecionar" que pré-preenche o agendamento
+     
+     GERENCIÁVEL PELO ADMIN:
+     - Adicionar novos serviços
+     - Editar preços
+     - Definir duração
+     - Escolher ícone
+     - Destacar como "Mais Popular"
+     - Remover serviços
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section id="servicos" class="section servicos-section">
+    <div class="container">
+        <span class="section-badge">Serviços</span>
+        <h2 class="section-title">Nossos Serviços Premium</h2>
+        <p class="section-subtitle">Escolha o serviço ideal para você</p>
+        
+        <!-- Grid de Serviços (Preenchido Dinamicamente via JavaScript) -->
+        <div class="servicos-grid">
+            <div class="servico-card" onclick="selecionarServico('Corte Executivo', 50)">
+                <div class="servico-icon">
+                    <i class="fas fa-cut"></i>
+                </div>
+                <h3>Corte Executivo</h3>
+                <p class="servico-descricao">Corte profissional com acabamento impecável e finalização premium</p>
+                <ul class="servico-includes">
+                    <li><i class="fas fa-check"></i> Lavagem</li>
+                    <li><i class="fas fa-check"></i> Corte personalizado</li>
+                    <li><i class="fas fa-check"></i> Finalização</li>
+                </ul>
+                <div class="servico-preco">
+                    <span class="preco-valor">R$ 50</span>
+                    <span class="preco-tempo">40 min</span>
+                </div>
+                <button class="btn-selecionar">Selecionar</button>
+            </div>
+
+            <div class="servico-card" onclick="selecionarServico('Barba Terapêutica', 40)">
+                <div class="servico-icon">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <h3>Barba Terapêutica</h3>
+                <p class="servico-descricao">Tratamento completo com toalha quente e produtos premium</p>
+                <ul class="servico-includes">
+                    <li><i class="fas fa-check"></i> Toalha quente</li>
+                    <li><i class="fas fa-check"></i> Desenho preciso</li>
+                    <li><i class="fas fa-check"></i> Hidratação</li>
+                </ul>
+                <div class="servico-preco">
+                    <span class="preco-valor">R$ 40</span>
+                    <span class="preco-tempo">30 min</span>
+                </div>
+                <button class="btn-selecionar">Selecionar</button>
+            </div>
+
+            <div class="servico-card destaque" onclick="selecionarServico('Combo Premium', 90)">
+                <div class="badge-popular">Mais Popular</div>
+                <div class="servico-icon">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <h3>Combo Premium</h3>
+                <p class="servico-descricao">Experiência completa: corte + barba com tratamento VIP</p>
+                <ul class="servico-includes">
+                    <li><i class="fas fa-check"></i> Tudo do corte</li>
+                    <li><i class="fas fa-check"></i> Tudo da barba</li>
+                    <li><i class="fas fa-check"></i> Massagem relaxante</li>
+                    <li><i class="fas fa-check"></i> Bebida cortesia</li>
+                </ul>
+                <div class="servico-preco">
+                    <span class="preco-valor">R$ 90</span>
+                    <span class="preco-desconto">R$ 100</span>
+                    <span class="preco-tempo">70 min</span>
+                </div>
+                <button class="btn-selecionar">Selecionar</button>
+            </div>
+
+            <div class="servico-card" onclick="selecionarServico('Hidratação Capilar', 30)">
+                <div class="servico-icon">
+                    <i class="fas fa-spa"></i>
+                </div>
+                <h3>Hidratação Capilar</h3>
+                <p class="servico-descricao">Tratamento profundo para cabelos saudáveis e brilhantes</p>
+                <ul class="servico-includes">
+                    <li><i class="fas fa-check"></i> Produtos premium</li>
+                    <li><i class="fas fa-check"></i> Massagem capilar</li>
+                    <li><i class="fas fa-check"></i> Finalização</li>
+                </ul>
+                <div class="servico-preco">
+                    <span class="preco-valor">R$ 30</span>
+                    <span class="preco-tempo">25 min</span>
+                </div>
+                <button class="btn-selecionar">Selecionar</button>
+            </div>
+        </div>
+    </div>
+</section>
+<section id="agendamento" class="section agendamento-section">
+    <div class="container">
+        <span class="section-badge">Agendamento</span>
+        <h2 class="section-title">Agende seu Horário</h2>
+        <p class="section-subtitle">Reserve seu momento de cuidado pessoal</p>
+
+        <form id="formAgendamento" class="form-agendamento">
+            <div class="form-group">
+                <label for="nome"><i class="fas fa-user"></i> Nome Completo</label>
+                <input type="text" id="nome" placeholder="Digite seu nome" required>
+            </div>
+
+            <div class="form-group">
+                <label for="telefone"><i class="fas fa-phone"></i> Telefone (WhatsApp)</label>
+                <input type="tel" id="telefone" placeholder="(00) 00000-0000" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="servico"><i class="fas fa-cut"></i> Serviço</label>
+                <select id="servico" required>
+                    <option value="">Selecione o serviço</option>
+                    <option value="Corte Executivo" data-preco="50">Corte Executivo - R$ 50</option>
+                    <option value="Barba Terapêutica" data-preco="40">Barba Terapêutica - R$ 40</option>
+                    <option value="Combo Premium" data-preco="90">Combo Premium - R$ 90</option>
+                    <option value="Hidratação Capilar" data-preco="30">Hidratação Capilar - R$ 30</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="data"><i class="fas fa-calendar"></i> Data</label>
+                <input type="date" id="data" required>
+            </div>
+            
+            <div class="form-group horarios-section">
+                <label><i class="fas fa-clock"></i> Horários Disponíveis</label>
+                <div id="horariosDisponiveis" class="horarios-grid">
+                    <p class="info-horarios">Selecione uma data para ver os horários disponíveis</p>
+                </div>
+            </div>
+
+        <div id="resumoAgendamento" style="display: none;">
+            <div class="resumo-box">
+                <h3>Resumo do Agendamento</h3>
+                <p><strong>Serviço:</strong> <span id="resumoServico"></span></p>
+                <p><strong>Data:</strong> <span id="resumoData"></span></p>
+                <p><strong>Horário:</strong> <span id="resumoHorario"></span></p>
+                <p class="valor-total"><strong>Valor:</strong> R$ <span id="resumoValor"></span></p>
+            </div>
+
+            <div class="pagamento-opcoes">
+                <h3>Forma de Pagamento</h3>
+                <div class="pagamento-btns">
+                    <button type="button" class="btn-pagamento" onclick="selecionarPagamento('pix')">
+                        💳 PIX
+                    </button>
+                    <button type="button" class="btn-pagamento" onclick="selecionarPagamento('cartao')">
+                        💳 Cartão
+                    </button>
+                    <button type="button" class="btn-pagamento" onclick="selecionarPagamento('dinheiro')">
+                        💵 Dinheiro
+                    </button>
+                </div>
+            </div>
+        </div>
+
+            <button type="submit" id="btnConfirmar" class="btn-confirmar" disabled>
+                <i class="fas fa-check-circle"></i> Confirmar Agendamento
+            </button>
+        </form>
+    </div>
+</section>
+
+    <div id="modalPagamento" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal()">&times;</span>
+            <div id="conteudoPagamento"></div>
+        </div>
+    </div>
+</section>
+
+<section id="localizacao" class="section localizacao-section">
+    <div class="container">
+        <span class="section-badge">Localização</span>
+        <h2 class="section-title">Onde Estamos</h2>
+        <p class="section-subtitle">Venha nos visitar e conhecer nosso espaço premium</p>
+        
+        <div class="localizacao-content">
+            <div class="localizacao-info">
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="info-text">
+                        <h4>Endereço</h4>
+                        <p id="enderecoCompleto">Rua Exemplo, 123 - Centro<br>Teresina - PI, 64000-000</p>
+                        <a href="#" id="linkMaps" target="_blank" class="btn-maps">
+                            <i class="fas fa-directions"></i> Ver no Google Maps
+                        </a>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="info-text">
+                        <h4>Horário de Funcionamento</h4>
+                        <ul class="horarios-lista">
+                            <li>
+                                <span>Segunda - Sexta</span>
+                                <strong>09:00 - 19:00</strong>
+                            </li>
+                            <li>
+                                <span>Sábado</span>
+                                <strong>09:00 - 17:00</strong>
+                            </li>
+                            <li>
+                                <span>Domingo</span>
+                                <strong>Fechado</strong>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="info-text">
+                        <h4>Contato</h4>
+                        <p class="contato-item">
+                            <i class="fab fa-whatsapp"></i>
+                            <a href="https://wa.me/5586995630268" target="_blank">(86) 99563-0268</a>
+                        </p>
+                        <p class="contato-item">
+                            <i class="fas fa-envelope"></i>
+                            <a href="mailto:contato@mdkbarber.com">contato@mdkbarber.com</a>
+                        </p>
+                        <p class="contato-item">
+                            <i class="fab fa-instagram"></i>
+                            <a href="#" target="_blank">@mdkbarber</a>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="info-card destaque-card">
+                    <div class="info-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="info-text">
+                        <h4>Estacionamento</h4>
+                        <p>Estacionamento gratuito disponível para clientes</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="localizacao-mapa">
+                <div id="mapa" class="mapa-container">
+                    <iframe 
+                        id="googleMaps"
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3973.7426573406844!2d-42.80584492503856!3d-5.092946951839934!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x78e3983d7c3b3f7%3A0x3e5b3e3e3e3e3e3e!2sTeresina%2C%20PI!5e0!3m2!1spt-BR!2sbr!4v1234567890123!5m2!1spt-BR!2sbr"
+                        width="100%" 
+                        height="100%" 
+                        style="border:0; border-radius: 15px;" 
+                        allowfullscreen="" 
+                        loading="lazy" 
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+                <div class="mapa-overlay">
+                    <button onclick="abrirNoMaps()" class="btn-abrir-maps">
+                        <i class="fas fa-external-link-alt"></i> Abrir no Google Maps
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Pronto para Transformar seu Visual?</h2>
+            <p>Agende agora e garanta seu horário com os melhores profissionais</p>
+            <div class="cta-buttons">
+                <a href="#agendamento" class="btn-primary">
+                    <i class="fas fa-calendar-check"></i> Agendar Agora
+                </a>
+                <a href="https://wa.me/5586995630268" target="_blank" class="btn-secondary">
+                    <i class="fab fa-whatsapp"></i> Falar no WhatsApp
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Botão Admin (oculto por padrão) -->
+<button id="btnAdmin" class="btn-admin" onclick="abrirPainelAdmin()">
+    <i class="fas fa-lock"></i>
+</button>
+
+<!-- Painel Admin -->
+<div id="painelAdmin" class="modal-admin">
+    <div class="modal-admin-content">
+        <span class="close" onclick="fecharPainelAdmin()">&times;</span>
+        
+        <div id="loginAdmin" class="admin-section">
+            <h2><i class="fas fa-shield-alt"></i> Acesso Administrativo</h2>
+            <form id="formLoginAdmin" onsubmit="fazerLoginAdmin(event)">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Usuário</label>
+                    <input type="text" id="adminUser" placeholder="Digite o usuário" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-key"></i> Senha</label>
+                    <input type="password" id="adminPass" placeholder="Digite a senha" required>
+                </div>
+                <button type="submit" class="btn-confirmar">
+                    <i class="fas fa-sign-in-alt"></i> Entrar
+                </button>
+            </form>
+        </div>
+
+        <div id="areaAdmin" class="admin-section" style="display: none;">
+            <div class="admin-header">
+                <h2><i class="fas fa-cog"></i> Painel Administrativo</h2>
+                <button onclick="fazerLogoutAdmin()" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </button>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="trocarTab('galeria')">
+                    <i class="fas fa-images"></i> Gerenciar Galeria
+                </button>
+                <button class="tab-btn" onclick="trocarTab('servicos')">
+                    <i class="fas fa-cut"></i> Serviços e Preços
+                </button>
+                <button class="tab-btn" onclick="trocarTab('promocoes')">
+                    <i class="fas fa-tags"></i> Promoções
+                </button>
+                <button class="tab-btn" onclick="trocarTab('localizacao')">
+                    <i class="fas fa-map-marker-alt"></i> Localização
+                </button>
+                <button class="tab-btn" onclick="trocarTab('agendamentos')">
+                    <i class="fas fa-calendar-alt"></i> Agendamentos
+                </button>
+            </div>
+
+            <!-- Tab Galeria -->
+            <div id="tabGaleria" class="tab-content active">
+                <div class="upload-section">
+                    <h3><i class="fas fa-cloud-upload-alt"></i> Adicionar Nova Foto</h3>
+                    <form id="formUploadFoto" onsubmit="adicionarFoto(event)">
+                        <div class="upload-area" id="uploadArea">
+                            <input type="file" id="inputFoto" accept="image/*" capture="environment" onchange="previewFoto(event)">
+                            <div class="upload-placeholder">
+                                <i class="fas fa-camera"></i>
+                                <p>Clique ou tire uma foto</p>
+                                <span>Formatos: JPG, PNG</span>
+                            </div>
+                            <img id="previewImg" style="display: none;">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-heading"></i> Título do Corte</label>
+                            <input type="text" id="tituloFoto" placeholder="Ex: Degradê Clássico" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-align-left"></i> Descrição</label>
+                            <input type="text" id="descricaoFoto" placeholder="Ex: Estilo moderno e versátil" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-tag"></i> Tag</label>
+                            <select id="tagFoto" required>
+                                <option value="">Selecione uma tag</option>
+                                <option value="Popular">Popular</option>
+                                <option value="Premium">Premium</option>
+                                <option value="Executivo">Executivo</option>
+                                <option value="Ousado">Ousado</option>
+                                <option value="Moderno">Moderno</option>
+                                <option value="Combo">Combo</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn-confirmar">
+                            <i class="fas fa-plus-circle"></i> Adicionar à Galeria
+                        </button>
+                    </form>
+                </div>
+
+                <div class="fotos-gerenciar">
+                    <h3><i class="fas fa-list"></i> Fotos da Galeria</h3>
+                    <div id="listaFotosAdmin" class="lista-fotos-admin"></div>
+                </div>
+            </div>
+
+            <!-- Tab Serviços -->
+            <div id="tabServicos" class="tab-content">
+                <div class="upload-section">
+                    <h3><i class="fas fa-plus-circle"></i> Adicionar Novo Serviço</h3>
+                    <form id="formNovoServico" onsubmit="adicionarServico(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-cut"></i> Nome do Serviço</label>
+                                <input type="text" id="nomeServico" placeholder="Ex: Corte Degradê" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><i class="fas fa-dollar-sign"></i> Preço (R$)</label>
+                                <input type="number" id="precoServico" placeholder="50" min="0" step="0.01" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-clock"></i> Duração (minutos)</label>
+                                <input type="number" id="duracaoServico" placeholder="40" min="5" step="5" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><i class="fas fa-icons"></i> Ícone</label>
+                                <select id="iconeServico" required>
+                                    <option value="fa-cut">Tesoura</option>
+                                    <option value="fa-user-tie">Gravata</option>
+                                    <option value="fa-crown">Coroa</option>
+                                    <option value="fa-spa">Spa</option>
+                                    <option value="fa-star">Estrela</option>
+                                    <option value="fa-fire">Fogo</option>
+                                    <option value="fa-bolt">Raio</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-align-left"></i> Descrição</label>
+                            <textarea id="descricaoServico" placeholder="Descrição do serviço..." rows="2" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-list"></i> Itens Inclusos (um por linha)</label>
+                            <textarea id="inclusosServico" placeholder="Lavagem&#10;Corte personalizado&#10;Finalização" rows="3" required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-confirmar">
+                            <i class="fas fa-plus-circle"></i> Adicionar Serviço
+                        </button>
+                    </form>
+                </div>
+
+                <div class="fotos-gerenciar">
+                    <h3><i class="fas fa-list"></i> Serviços Cadastrados</h3>
+                    <div id="listaServicosAdmin" class="lista-servicos-admin"></div>
+                </div>
+            </div>
+
+            <!-- Tab Promoções -->
+            <div id="tabPromocoes" class="tab-content">
+                <div class="upload-section">
+                    <h3><i class="fas fa-percentage"></i> Criar Nova Promoção</h3>
+                    <form id="formNovaPromocao" onsubmit="adicionarPromocao(event)">
+                        <div class="form-group">
+                            <label><i class="fas fa-heading"></i> Título da Promoção</label>
+                            <input type="text" id="tituloPromocao" placeholder="Ex: Black Friday - 20% OFF" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-percentage"></i> Desconto (%)</label>
+                                <input type="number" id="descontoPromocao" placeholder="20" min="1" max="100" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><i class="fas fa-palette"></i> Cor do Badge</label>
+                                <select id="corPromocao" required>
+                                    <option value="#ff6b6b">Vermelho</option>
+                                    <option value="#51cf66">Verde</option>
+                                    <option value="#ffd43b">Amarelo</option>
+                                    <option value="#ff922b">Laranja</option>
+                                    <option value="#a78bfa">Roxo</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-calendar-day"></i> Data Início</label>
+                                <input type="date" id="inicioPromocao" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><i class="fas fa-calendar-times"></i> Data Fim</label>
+                                <input type="date" id="fimPromocao" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-align-left"></i> Descrição</label>
+                            <textarea id="descricaoPromocao" placeholder="Descrição da promoção..." rows="2" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="ativaPromocao" checked>
+                                Ativar promoção imediatamente
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn-confirmar">
+                            <i class="fas fa-plus-circle"></i> Criar Promoção
+                        </button>
+                    </form>
+                </div>
+
+                <div class="fotos-gerenciar">
+                    <h3><i class="fas fa-list"></i> Promoções Ativas</h3>
+                    <div id="listaPromocoesAdmin" class="lista-promocoes-admin"></div>
+                </div>
+            </div>
+
+            <!-- Tab Localização -->
+            <div id="tabLocalizacao" class="tab-content">
+                <div class="upload-section">
+                    <h3><i class="fas fa-map-marker-alt"></i> Configurar Localização</h3>
+                    <form id="formLocalizacao" onsubmit="salvarLocalizacao(event)">
+                        <div class="form-group">
+                            <label><i class="fas fa-road"></i> Endereço Completo</label>
+                            <input type="text" id="enderecoRua" placeholder="Rua Exemplo, 123" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-building"></i> Bairro</label>
+                                <input type="text" id="enderecoBairro" placeholder="Centro" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><i class="fas fa-city"></i> Cidade</label>
+                                <input type="text" id="enderecoCidade" placeholder="Teresina" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-flag"></i> Estado</label>
+                                <input type="text" id="enderecoEstado" placeholder="PI" maxlength="2" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><i class="fas fa-mail-bulk"></i> CEP</label>
+                                <input type="text" id="enderecoCep" placeholder="64000-000" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-link"></i> Link do Google Maps</label>
+                            <input type="url" id="linkGoogleMaps" placeholder="https://maps.google.com/..." required>
+                            <small style="color: var(--text-gray); font-size: 13px; margin-top: 5px; display: block;">
+                                <i class="fas fa-info-circle"></i> Acesse Google Maps, busque seu endereço, clique em "Compartilhar" e copie o link
+                            </small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-map"></i> Código Embed do Mapa</label>
+                            <textarea id="embedMapa" placeholder='<iframe src="https://www.google.com/maps/embed?pb=..." ...></iframe>' rows="4" required></textarea>
+                            <small style="color: var(--text-gray); font-size: 13px; margin-top: 5px; display: block;">
+                                <i class="fas fa-info-circle"></i> No Google Maps, clique em "Compartilhar" → "Incorporar mapa" e copie o código
+                            </small>
+                        </div>
+                        
+                        <button type="submit" class="btn-confirmar">
+                            <i class="fas fa-save"></i> Salvar Localização
+                        </button>
+                    </form>
+                </div>
+
+                <div class="fotos-gerenciar">
+                    <h3><i class="fas fa-eye"></i> Pré-visualização</h3>
+                    <div class="preview-localizacao">
+                        <p id="previewEndereco" class="preview-text">Configure o endereço acima para ver a pré-visualização</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Agendamentos -->
+            <div id="tabAgendamentos" class="tab-content">
+                <h3><i class="fas fa-calendar-check"></i> Horários Agendados</h3>
+                <div id="listaAgendamentos" class="lista-agendamentos"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="https://wa.me/5586995630268" class="whatsapp-float" target="_blank">
+    <i class="fab fa-whatsapp"></i>
+    <span class="whatsapp-tooltip">Fale Conosco</span>
+</a>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <img src="imagen.jpeg" alt="MDK Barber">
+                    <span>MDK BARBER</span>
+                </div>
+                <p class="footer-desc">Excelência em barbearia premium desde 2018</p>
+                <div class="footer-social">
+                    <a href="#" target="_blank"><i class="fab fa-instagram"></i></a>
+                    <a href="#" target="_blank"><i class="fab fa-facebook"></i></a>
+                    <a href="https://wa.me/5586995630268" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Horário de Funcionamento</h4>
+                <ul class="footer-hours">
+                    <li><span>Segunda - Sexta</span> <strong>09:00 - 19:00</strong></li>
+                    <li><span>Sábado</span> <strong>09:00 - 17:00</strong></li>
+                    <li><span>Domingo</span> <strong>Fechado</strong></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Contato</h4>
+                <ul class="footer-contact">
+                    <li><i class="fas fa-phone"></i> (86) 99563-0268</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Teresina - PI</li>
+                    <li><i class="fas fa-envelope"></i> contato@mdkbarber.com</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2018 - 2026 MDK Barber. Todos os direitos reservados.</p>
+            <p>Desenvolvido com <i class="fas fa-heart"></i> para excelência</p>
+        </div>
+    </div>
+</footer>
+
+<script src="scripty.js"></script>
+</body>
+</html>
